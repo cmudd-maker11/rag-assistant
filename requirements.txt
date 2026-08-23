@@ -1,0 +1,9 @@
+anthropic
+voyageai
+vecs
+fastapi
+uvicorn[standard]
+pydantic
+pypdf
+python-dotenv
+pytest

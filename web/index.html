@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Assistant</title>
+  <link rel="icon" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=5" />
+  <!-- brand knob: sets colors early so there's no color flash -->
+  <script src="/static/brand.js?v=5"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card">
+      <header class="topbar">
+        <span class="wordmark">Centerstone<span class="accent"> AI</span></span>
+      </header>
+
+      <main>
+        <div class="intro">
+          <h1>Knowledge Assistant</h1>
+          <p class="hint">Ask a question and get an answer drawn only from your documents, with sources.</p>
+        </div>
+
+        <div id="transcript"></div>
+
+        <form id="ask-form">
+          <input id="question" type="text" placeholder="Ask about the business…" autocomplete="off" />
+          <button type="submit">Ask</button>
+        </form>
+        <p class="footnote">Answers come only from the loaded documents. If it isn't there, the assistant says so.</p>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>

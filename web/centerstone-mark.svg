@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240" role="img" aria-label="Centerstone AI mark">
+  <title>Centerstone AI — mark (primary, self-contained on bone)</title>
+  <rect x="0" y="0" width="120" height="120" rx="18" fill="#F1EEE8"/>
+  <path d="M88 37 A38 38 0 1 0 88 83" fill="none" stroke="#16181B" stroke-width="12" stroke-linecap="round"/>
+  <g transform="translate(35.25,36.15) scale(0.45)">
+    <polygon points="50,15 85,34 50,53 15,34" fill="#D8CEBB"/>
+    <polygon points="15,34 50,53 50,91 15,72" fill="#4A4E54"/>
+    <polygon points="85,34 50,53 50,91 85,72" fill="#A98B5D"/>
+  </g>
+</svg>

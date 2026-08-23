@@ -1,0 +1,18 @@
+# Render deployment config (a "Blueprint").
+# On Render: New + -> Blueprint -> pick this repo, and Render reads this file.
+# The three secrets are marked sync:false, so Render will PROMPT you for their
+# values instead of storing them in the repo. Paste the same values as your .env.
+services:
+  - type: web
+    name: rag-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: VOYAGE_API_KEY
+        sync: false
+      - key: SUPABASE_DB_URL
+        sync: false
