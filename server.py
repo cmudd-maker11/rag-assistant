@@ -17,7 +17,12 @@ class Question(BaseModel):
 
 @app.post("/ask")
 def ask_endpoint(q: Question):
-    return ask.answer(q.question)
+    try:
+        return ask.answer(q.question)
+    except Exception as e:  # TEMP debug: surface the real error, remove after fixing
+        import traceback
+        return {"answer": f"[debug] {type(e).__name__}: {e}", "sources": [],
+                "trace": traceback.format_exc()[-1800:]}
 
 
 @app.get("/")
