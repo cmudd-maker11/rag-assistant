@@ -1,0 +1,56 @@
+# Keeps the public demo alive and tells us when it is not.
+#
+# Why this exists: the demo runs on a free Supabase project, which pauses after
+# about 7 days with no database activity, and on Render's free tier, which sleeps
+# after 15 minutes idle. A paused Supabase project takes the demo down silently.
+# Asking a real question every other day counts as database activity, so it never
+# pauses. Because the check also verifies the answer, a broken demo fails this
+# workflow and GitHub emails the failure instead of us finding out from a visitor.
+#
+# Note: GitHub disables scheduled workflows on public repos after 60 days with no
+# commits. If this repo goes quiet that long, re-enable it in the Actions tab.
+
+name: Keep demo alive
+
+on:
+  schedule:
+    - cron: "0 14 */2 * *"   # every 2 days at 14:00 UTC
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the demo a real question and check the answer
+        run: |
+          URL="https://rag-assistant-viwg.onrender.com"
+
+          # Render sleeps when idle, so the first request can take 30-60s to wake it.
+          echo "Waking the server..."
+          curl -sS -m 120 -o /dev/null -w "GET / -> %{http_code} in %{time_total}s\n" "$URL/"
+
+          echo "Asking a grounded question..."
+          BODY=$(curl -sS -m 120 -X POST "$URL/ask" \
+            -H "Content-Type: application/json" \
+            -d '{"question":"Do you do estimates?"}')
+          echo "$BODY"
+
+          # A real answer proves the whole chain works: Voyage embedded the
+          # question, Supabase returned chunks, and Claude wrote the answer.
+          echo "$BODY" | grep -qi "estimate" || {
+            echo "FAIL: the demo did not answer the question."
+            echo "Most likely the Supabase project is paused. Resume it at supabase.com."
+            exit 1
+          }
+
+          echo "Checking the honest fallback still works..."
+          FALLBACK=$(curl -sS -m 120 -X POST "$URL/ask" \
+            -H "Content-Type: application/json" \
+            -d '{"question":"What is the capital of France?"}')
+          echo "$FALLBACK"
+          echo "$FALLBACK" | grep -q "I don't have that in the documents" || {
+            echo "FAIL: the grounding fallback did not fire on an off-corpus question."
+            exit 1
+          }
+
+          echo "Demo is healthy."

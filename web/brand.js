@@ -11,6 +11,16 @@ const BRAND = {
   accentWord: "AI",           // the part shown in the accent color; use "" for none
   productName: "Knowledge Assistant",
   tagline: "Ask a question and get an answer drawn only from your documents, with sources.",
+  // Starter questions shown as buttons until the visitor asks something.
+  // These are corpus-specific, so change them when you change the documents.
+  // Pick 3-4 that show range: a basic one, a "who", a judgment call, and one
+  // the documents answer with a no. Use [] to hide them entirely.
+  starters: [
+    "Do you do estimates?",
+    "Who owns the company?",
+    "Should I get a tankless water heater?",
+    "Do you do septic tank pumping?",
+  ],
   colors: {
     ink:    "#16181B",        // headings + primary text
     accent: "#A98B5D",        // buttons, highlights, the accent word

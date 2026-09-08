@@ -71,6 +71,33 @@ main { padding: 26px 26px 30px; }
 }
 .intro .hint { color: var(--ash); margin: 0; }
 
+/* ---------- Starter questions ---------- */
+#starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+}
+#starters:empty { display: none; }
+
+.starter {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ash);
+  font: 500 0.875rem var(--sans);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.starter:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  filter: none;
+}
+.starter:active { transform: translateY(1px); }
+
 /* ---------- Transcript ---------- */
 #transcript {
   display: flex;
