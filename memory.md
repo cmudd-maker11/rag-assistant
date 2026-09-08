@@ -2,7 +2,11 @@
 
 _Local status for this project. Source of truth for this work. Global rules live in the repo-root MEMORY.md._
 
-**Status:** Code built + offline-verified (2026-08-21). NOT yet run live — waiting on Cayden's API keys.
+**Status:** LIVE + deployed (2026-08-25). Public demo: https://rag-assistant-viwg.onrender.com — grounded/cited answers working in production. Code public at github.com/cmudd-maker11/rag-assistant. Deployed on Render (free tier) via `render.yaml` blueprint; 3 keys set as Render env vars. Web page restyled to Centerstone brand + added a one-file brand knob (`web/brand.js`) → now white-label (corpus knob = config.py, brand knob = brand.js).
+
+**Deploy gotcha (important for any cloud host):** Supabase **Direct connection** (`db.<ref>.supabase.co:5432`) is **IPv6-only** — works from a Mac, fails on Render/most hosts (IPv4) with "Network is unreachable". Fix = use the **Session pooler** URI (`postgres.<ref>@aws-0-<region>.pooler.supabase.com:5432`, IPv4-friendly). Render runs Python 3.14.
+
+**Free-tier notes:** Render sleeps after ~15 min idle (first hit ~30-60s cold start). Voyage free tier = 3 requests/min until a payment method is added (still free to 200M tokens) — add it before sharing the demo widely so visitors aren't throttled. Ingest batches all chunks into one Voyage request to stay under the cap.
 **Goal:** Corpus-agnostic RAG assistant. Point it at a folder of docs; it answers questions in a web chat, cites sources, says "I don't have that in the documents" when the answer isn't there. Learning build + Centerstone demo + future portfolio case study #7.
 
 **Design/plan:** spec `docs/superpowers/specs/2026-08-19-rag-assistant-design.md`; plan `docs/superpowers/plans/2026-08-21-rag-assistant.md`.
@@ -16,3 +20,11 @@ _Local status for this project. Source of truth for this work. Global rules live
 **LEFT (Cayden's Task 11):** create accounts + keys (Anthropic, Voyage, Supabase w/ `vector` extension enabled), create `.env` from `.env.example` (ask-first), run `ingest.py`, run `pytest` for real (retrieve + ask should pass), start `uvicorn server:app --reload`, try it at localhost:8000, then prove the corpus swap with `second-corpus/`. **Known watch-point:** confirm the `vecs` query result tuple order is `(id, distance, metadata)` on first live retrieval — fix `db.search` unpacking if not. Not a git repo, nothing committed.
 
 **Next after live:** deploy it (shareable Centerstone demo), add to portfolio as case study #7, then point at a real corpus (The Hope Collective or a Wheaton class).
+
+**2026-09-08 — demo went down; cause = PAUSED Supabase project, not a deleted one.** Page loaded (GET / = 200) but every question returned 500. Voyage key verified fine on its own (embed_query returns 1024 dims), so the only broken piece was the vector DB.
+
+**Diagnostic trap worth remembering:** a paused Supabase project looks identical to a deleted one from the outside. `db.<ref>.supabase.co` returns NXDOMAIN, `<ref>.supabase.co` does not resolve, and the pooler answers `FATAL: (ENOTFOUND) tenant/user postgres.<ref> not found`. All of that is normal for a pause. Never conclude "deleted" from DNS — check the Supabase dashboard first.
+
+**Fix:** Resume project from the dashboard. Project ref, password, pooler host, and data all survive a pause, so no `.env` change, no Render env change, and no re-ingest. Free projects pause after ~7 days idle and stay resumable for a year (this one until 12 Oct 2027).
+
+**Standing rule:** a demo link backed by a free Supabase project is dead most of the time nobody is using it. Test `/ask` end to end before sharing the link anywhere, and pick sturdier hosting before it goes in a public post.
