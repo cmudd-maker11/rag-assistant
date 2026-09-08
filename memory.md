@@ -36,3 +36,13 @@ _Local status for this project. Source of truth for this work. Global rules live
 **Deploy note:** corpus changes go live the moment `ingest.py` runs (they live in Supabase); code changes need a git push, which auto-deploys Render in roughly 90 seconds. Two different paths, easy to forget.
 
 **Known retrieval miss (accepted, do not "fix"):** "Are you any good?" scores 0.29 and falls below MIN_SIMILARITY=0.4, so it refuses. Checked 11 short/vague phrasings and every other one passes ("Reviews" 0.549, "Cost?" 0.414, "Who are you?" 0.407, "Are you trustworthy?" 0.405). Slang just does not embed near document language. Lowering the floor to catch it would weaken the honest-fallback guarantee, which is the demo's headline feature. Leaving it.
+
+**2026-09-08 — starter questions + keep-alive shipped (commit 0c8f7d0).** Live and verified in production.
+
+**Starter questions** live in `web/brand.js` as `BRAND.starters`, not in `app.js`, so the white-label promise holds: corpus knob = `config.py`, brand knob = `brand.js`, and starters are corpus-specific so they belong with the brand. Four chips, rendered by `renderStarters()` in `app.js`, removed on first question. All four verified against production. Also changed the visitor-facing fetch error from "Is the server running?" to "Please try again in a moment" — that string sent us chasing the server on 2026-09-08 when the database was the real problem, and it means nothing to a visitor.
+
+**Keep-alive:** `.github/workflows/keep-alive.yml`, cron `0 14 */2 * *` plus `workflow_dispatch`. Asks a real question every two days, which counts as Supabase activity so the project never pauses, and it also asserts the grounded answer AND the fallback, so a broken demo fails the workflow and emails instead of dying silently. Check logic dry-run against production before committing; both assertions passed. **Watch-point:** GitHub disables scheduled workflows on public repos after 60 days with no commits, so if the repo goes quiet, re-enable it in the Actions tab. Confirm the first scheduled run actually fires (next due ~2026-09-10 14:00 UTC) before trusting it.
+
+**Decision: stay on free tier for now.** Supabase Pro ($25/mo) plus Render paid ($7/mo) is not worth it for a portfolio demo. Revisit when this sits in front of a paying Centerstone client or points at a real corpus.
+
+**Deploy timing:** Render auto-deploys on push to `main` and takes roughly 90 seconds, measured twice today.
