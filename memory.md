@@ -46,3 +46,13 @@ _Local status for this project. Source of truth for this work. Global rules live
 **Decision: stay on free tier for now.** Supabase Pro ($25/mo) plus Render paid ($7/mo) is not worth it for a portfolio demo. Revisit when this sits in front of a paying Centerstone client or points at a real corpus.
 
 **Deploy timing:** Render auto-deploys on push to `main` and takes roughly 90 seconds, measured twice today.
+
+**2026-09-10 — LinkedIn post went live and the demo went down within minutes (commit 642e707).** Root cause: `db._collection()` called `vecs.create_client()` on EVERY request. Each call builds a new SQLAlchemy engine and pool and nothing disposed them, so connections accumulated until Supabase's session pooler hit its cap and every request 500'd with `FATAL: (EMAXCONNSESSION) max clients reached in session mode - max clients are limited to pool_size: 15`. First request after a restart worked, the second failed.
+
+**Why every test we ran missed it:** each round of testing happened shortly after a redeploy, and a redeploy kills the process and releases the leaked connections. One-at-a-time testing with gaps never accumulated enough to hit 15. **Lesson: for anything that holds a connection, a pass on a handful of spaced-out requests proves nothing. Load test with 25+ sequential requests plus a concurrent burst, against a process that has been running a while.** That is now the standard before calling this demo ready.
+
+**Second trap found while fixing:** `vecs.create_client(url)` accepts only a connection string and calls `create_engine(url)` with SQLAlchemy defaults, which is pool_size 5 + max_overflow 10 = exactly 15. So even ONE correctly-cached client can claim the pooler's entire budget by itself. Fix reaches into `vx.engine` / `vx.Session` after construction to swap in `pool_size=2, max_overflow=1, pool_pre_ping=True, pool_recycle=300`. `pool_pre_ping` also fixes dead connections after Render sleeps. Fragile-ish (touches vecs internals) so re-check it if vecs is ever upgraded.
+
+**Verified after fix:** 43/43 requests passed — 25 sequential, then 8 concurrent, then 10 more sequential. Before the fix it failed on request 2.
+
+**Diagnostic note:** when the pooler is saturated, the local machine cannot connect either, because the leaked connections are held by the Render process. That looks like "the database is down" but it is the app's fault. Redeploying Render frees them.
