@@ -7,10 +7,11 @@ import db
 from embeddings import embed_query
 
 
-def retrieve(question, k=None):
+def retrieve(question, k=None, corpus=None):
     k = k or config.TOP_K
+    corpus = corpus or config.DEFAULT_CORPUS
     query_vector = embed_query(question)
-    hits = db.search(query_vector, corpus=config.CORPUS_NAME, k=k)
+    hits = db.search(query_vector, corpus=corpus, k=k)
     return [
         {"source": metadata["source"], "content": metadata["content"], "score": score}
         for (metadata, score) in hits

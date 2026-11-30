@@ -23,8 +23,15 @@ SYSTEM = (
 FALLBACK = "I don't have that in the documents."
 
 
-def answer(question):
-    chunks = retrieve(question)
+def system_prompt(corpus):
+    """The shared prompt, plus this client's own rules if it has any."""
+    rule = config.CORPUS_RULES.get(corpus)
+    return f"{SYSTEM} {rule}" if rule else SYSTEM
+
+
+def answer(question, corpus=None):
+    corpus = corpus or config.DEFAULT_CORPUS
+    chunks = retrieve(question, corpus=corpus)
     if not chunks:
         return {"answer": FALLBACK, "sources": []}
 
@@ -34,7 +41,7 @@ def answer(question):
     response = _client.messages.create(
         model=config.ANSWER_MODEL,
         max_tokens=1024,
-        system=SYSTEM,
+        system=system_prompt(corpus),
         messages=[{"role": "user", "content": user_message}],
     )
     text = "".join(block.text for block in response.content if block.type == "text")
