@@ -1,9 +1,16 @@
 anthropic
 voyageai
 vecs
+# Postgres driver for SQLAlchemy. NOT optional and NOT transitive in practice:
+# on a clean Python 3.14 build the old psycopg2-binary has no wheel, SQLAlchemy
+# falls through to the psycopg (v3) dialect, and every /ask returns 500 with
+# "No module named 'psycopg'". The service ran for months only because its build
+# cache still held an older resolution. Took the demo down 2026-12-01.
+psycopg[binary]
 fastapi
 uvicorn[standard]
 pydantic
 pypdf
 python-dotenv
 pytest
+httpx
