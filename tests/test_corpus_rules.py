@@ -26,3 +26,9 @@ def test_a_corpus_without_rules_gets_the_plain_prompt():
 
 def test_one_clients_rules_never_reach_another(): 
     assert config.CORPUS_RULES["tesla-electric"] not in ask.system_prompt("sample-business")
+
+
+def test_tesla_rule_forbids_printing_file_names_to_customers():
+    rule = config.CORPUS_RULES["tesla-electric"].lower()
+    assert "file name" in rule or "filename" in rule
+    assert "cite" in rule

@@ -30,6 +30,10 @@ CORPUS_RULES = {
         "the documents DO answer that question: the answer is that Goran prices each job "
         "after he sees what is involved. Give that answer and the phone number. Do not use "
         "the not-in-the-documents reply for a cost question. "
+        "Do NOT cite source file names and do NOT put any file name in parentheses. "
+        "This assistant talks to customers on a public website, where a file name like "
+        "(faq.md) reads as a broken page. Override the citation instruction above and "
+        "write plain prose with no sources. "
         "Never state, estimate or guess a dollar figure for any job. "
         "Never book, schedule or promise a time. Hand that off to a call or a text."
     ),
