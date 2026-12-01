@@ -61,4 +61,22 @@ MIN_SIMILARITY = 0.4                             # below this, treat as "not in 
 # --- Secrets (from .env) ---
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
 VOYAGE_API_KEY = os.environ.get("VOYAGE_API_KEY")
-SUPABASE_DB_URL = os.environ.get("SUPABASE_DB_URL")
+
+
+def pin_driver(url):
+    """Name the Postgres driver explicitly.
+
+    SQLAlchemy 2.1 made psycopg (v3) the default for a bare postgresql:// URL.
+    vecs cannot run on v3: it sends "SET LOCAL ivfflat.probes = :probes" as a
+    bound parameter and Postgres rejects bind params in SET. Leaving the driver
+    to SQLAlchemy's default is what broke the live demo on 2026-12-01.
+    """
+    if not url:
+        return url
+    for prefix in ("postgresql+psycopg2://", "postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg2://" + url[len(prefix):]
+    return url
+
+
+SUPABASE_DB_URL = pin_driver(os.environ.get("SUPABASE_DB_URL"))
